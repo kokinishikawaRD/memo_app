@@ -45,7 +45,12 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
     final activeTab = ref.read(activeTabProvider);
 
     if (activeTab == null) {
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('保存先タブが設定されていません。設定画面で追加してください。')),
+        );
+      }
       return;
     }
 
