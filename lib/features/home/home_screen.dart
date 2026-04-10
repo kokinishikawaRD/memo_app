@@ -38,27 +38,74 @@ class HomeScreen extends ConsumerWidget {
             // ── 中央コンテンツ ──
             Expanded(
               child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'ボタンを押して録音を開始してください',
-                      style: AppTextStyles.bodyRegular.copyWith(
-                        color: AppColors.secondaryTextLight,
+                child: tabsAsync.maybeWhen(
+                  data: (tabs) => tabs.isEmpty
+                      ? Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.settings_outlined,
+                              size: 48,
+                              color: AppColors.secondaryTextLight,
+                            ),
+                            const SizedBox(height: AppSpacing.s16),
+                            Text(
+                              '保存先が設定されていません',
+                              style: AppTextStyles.bodyRegular.copyWith(
+                                color: AppColors.secondaryTextLight,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.s8),
+                            TextButton(
+                              onPressed: () => context.push('/settings'),
+                              child: const Text('設定を開く'),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'ボタンを押して録音を開始してください',
+                              style: AppTextStyles.bodyRegular.copyWith(
+                                color: AppColors.secondaryTextLight,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.s32),
+                            RecordButton(
+                              onTap: () => _startRecording(context, ref),
+                            ),
+                            const SizedBox(height: AppSpacing.s16),
+                            Text(
+                              'タップして録音',
+                              style: AppTextStyles.labelMedium.copyWith(
+                                color: AppColors.secondaryTextLight,
+                              ),
+                            ),
+                          ],
+                        ),
+                  orElse: () => Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'ボタンを押して録音を開始してください',
+                        style: AppTextStyles.bodyRegular.copyWith(
+                          color: AppColors.secondaryTextLight,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.s32),
-                    RecordButton(
-                      onTap: () => _startRecording(context, ref),
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    Text(
-                      'タップして録音',
-                      style: AppTextStyles.labelMedium.copyWith(
-                        color: AppColors.secondaryTextLight,
+                      const SizedBox(height: AppSpacing.s32),
+                      RecordButton(
+                        onTap: () => _startRecording(context, ref),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: AppSpacing.s16),
+                      Text(
+                        'タップして録音',
+                        style: AppTextStyles.labelMedium.copyWith(
+                          color: AppColors.secondaryTextLight,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

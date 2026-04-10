@@ -52,14 +52,21 @@ class _TextInputModalState extends ConsumerState<TextInputModal> {
     }
 
     setState(() => _isSaving = true);
-    await ref.read(memoSaveProvider.notifier).save(
-          content: text,
-          type: MemoType.text,
-          targetTab: activeTab,
+    try {
+      await ref.read(memoSaveProvider.notifier).save(
+            content: text,
+            type: MemoType.text,
+            targetTab: activeTab,
+          );
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSaving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('保存に失敗しました: $e')),
         );
-    setState(() => _isSaving = false);
-
-    if (mounted) Navigator.of(context).pop();
+      }
+    }
   }
 
   @override
