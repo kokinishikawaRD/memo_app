@@ -111,28 +111,29 @@ class HomeScreen extends ConsumerWidget {
             ),
 
             // ── 下部エリア（保存先 + テキストボタン）──
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s24,
-                0,
-                AppSpacing.s24,
-                AppSpacing.s24,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    activeTab != null ? '保存先: ${activeTab.label}' : '保存先未設定',
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.secondaryTextLight,
+            if (activeTab != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.s24,
+                  0,
+                  AppSpacing.s24,
+                  AppSpacing.s24,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '保存先: ${activeTab.label}',
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.secondaryTextLight,
+                      ),
                     ),
-                  ),
-                  TextInputButton(
-                    onTap: () => _showTextInput(context, ref),
-                  ),
-                ],
+                    TextInputButton(
+                      onTap: () => _showTextInput(context, ref),
+                    ),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
