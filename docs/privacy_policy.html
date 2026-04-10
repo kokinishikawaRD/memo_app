@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プライバシーポリシー - Memo App</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+           max-width: 800px; margin: 0 auto; padding: 24px 16px; color: #1a1a1a; line-height: 1.7; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    h2 { font-size: 18px; margin-top: 32px; margin-bottom: 8px; }
+    p, li { font-size: 15px; }
+    ul { padding-left: 20px; }
+    .updated { color: #6b7280; font-size: 13px; margin-bottom: 32px; }
+    a { color: #ef4444; }
+  </style>
+</head>
+<body>
+  <h1>プライバシーポリシー</h1>
+  <p class="updated">最終更新日: 2026年4月10日</p>
+
+  <p>Memo App（以下「本アプリ」）は、ユーザーのプライバシーを尊重し、個人情報の適切な取り扱いに努めます。本ポリシーは、本アプリが収集する情報と、その利用方法について説明します。</p>
+
+  <h2>1. 収集する情報</h2>
+  <p>本アプリが収集・処理する情報は以下のとおりです。</p>
+  <ul>
+    <li><strong>音声データ</strong>：録音機能を使用する際、デバイスのマイクから音声を取得し、iOS/Androidの標準音声認識機能（Speech to Text）によってテキストに変換します。音声データ自体はデバイス外部のサーバーに送信・保存されません。</li>
+    <li><strong>テキストデータ</strong>：ユーザーが入力または音声認識によって生成したメモのテキストは、ユーザーの指示に従いNotionに送信されます。</li>
+    <li><strong>NotionAPIトークン</strong>：ユーザーが設定したNotion Internal Integration TokenはデバイスのSecure Storage（暗号化済み）にのみ保存されます。外部サーバーには送信されません。</li>
+  </ul>
+
+  <h2>2. 情報の利用目的</h2>
+  <ul>
+    <li>音声録音とリアルタイム文字起こしの提供</li>
+    <li>ユーザーが選択したNotionデータベースへのメモ保存</li>
+    <li>アプリの設定保持（タブ設定・保存モード等）</li>
+  </ul>
+
+  <h2>3. 第三者への情報提供</h2>
+  <p>本アプリは、以下の場合を除き、ユーザーの情報を第三者に提供しません。</p>
+  <ul>
+    <li><strong>Notion</strong>：ユーザーの明示的な操作によりメモをNotionへ送信します。Notionのプライバシーポリシーについては <a href="https://www.notion.so/ja-jp/privacy" target="_blank">Notionのサイト</a> をご確認ください。</li>
+    <li><strong>iOS音声認識（Apple）</strong>：iOSデバイスではAppleの音声認識サービスを使用します。Appleのプライバシーポリシーが適用されます。</li>
+    <li><strong>Android音声認識（Google）</strong>：AndroidデバイスではGoogleの音声認識サービスを使用します。Googleのプライバシーポリシーが適用されます。</li>
+  </ul>
+
+  <h2>4. データの保存と安全性</h2>
+  <ul>
+    <li>APIトークンはデバイスのSecure Storage（iOS: Keychain、Android: EncryptedSharedPreferences）に保存され、暗号化されています。</li>
+    <li>本アプリ独自のサーバーやクラウドストレージは使用しません。</li>
+    <li>メモデータはNotionに直接送信され、本アプリ上には保存されません。</li>
+  </ul>
+
+  <h2>5. 必要な権限</h2>
+  <ul>
+    <li><strong>マイク権限</strong>：音声録音・文字起こし機能に使用します。</li>
+    <li><strong>音声認識権限（iOS）</strong>：音声をテキストに変換するために使用します。</li>
+    <li><strong>インターネットアクセス</strong>：NotionAPIへのメモ送信に使用します。</li>
+  </ul>
+
+  <h2>6. 子どものプライバシー</h2>
+  <p>本アプリは13歳未満の子どもを対象としておらず、意図的に13歳未満の個人情報を収集しません。</p>
+
+  <h2>7. ポリシーの変更</h2>
+  <p>本プライバシーポリシーは予告なく変更される場合があります。変更があった場合は、本ページにて最新版を公開します。</p>
+
+  <h2>8. お問い合わせ</h2>
+  <p>本ポリシーに関するご質問は、アプリのサポートページよりお問い合わせください。</p>
+</body>
+</html>
