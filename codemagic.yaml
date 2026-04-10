@@ -48,6 +48,11 @@ workflows:
       flutter: stable
       vars:
         PACKAGE_NAME: "com.rightdesigninc.memo_app"
+      # Codemagic Environment Variables に以下を設定してください:
+      # CM_KEYSTORE        - base64エンコードした memo_app_release.jks の内容
+      # CM_KEY_ALIAS       - release
+      # CM_KEY_PASSWORD    - Slack DM で通知したパスワード
+      # CM_STORE_PASSWORD  - Slack DM で通知したパスワード（同値）
     triggering:
       events:
         - push
@@ -57,6 +62,15 @@ workflows:
     scripts:
       - name: Set TMP to avoid Gradle loopback issue (Windows workaround)
         script: export TMPDIR=/tmp
+      - name: Set up Android keystore
+        script: |
+          echo "$CM_KEYSTORE" | base64 --decode > android/memo_app_release.jks
+          cat > android/key.properties <<EOF
+          storePassword=$CM_STORE_PASSWORD
+          keyPassword=$CM_KEY_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          storeFile=../memo_app_release.jks
+          EOF
       - name: Flutter pub get
         script: flutter pub get
       - name: Build Runner
