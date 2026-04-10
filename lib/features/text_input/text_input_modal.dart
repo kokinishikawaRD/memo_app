@@ -58,7 +58,12 @@ class _TextInputModalState extends ConsumerState<TextInputModal> {
             type: MemoType.text,
             targetTab: activeTab,
           );
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${activeTab.label} に保存しました')),
+        );
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _isSaving = false);

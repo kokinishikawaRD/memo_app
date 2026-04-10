@@ -54,13 +54,14 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       return;
     }
 
-    Future<void> doSave() async {
+    Future<bool> doSave() async {
       try {
         await ref.read(memoSaveProvider.notifier).save(
               content: text,
               type: MemoType.voice,
               targetTab: activeTab,
             );
+        return true;
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -70,13 +71,20 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
             ),
           );
         }
-        return;
+        return false;
       }
     }
 
     if (autoSave) {
-      await doSave();
-      if (mounted) Navigator.of(context).pop();
+      final ok = await doSave();
+      if (mounted) {
+        Navigator.of(context).pop();
+        if (ok) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('${activeTab.label} に保存しました')),
+          );
+        }
+      }
     } else {
       if (mounted) {
         final confirm = await showDialog<bool>(
@@ -96,8 +104,16 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
             ],
           ),
         );
-        if (confirm == true) await doSave();
-        if (mounted) Navigator.of(context).pop();
+        bool saved = false;
+        if (confirm == true) saved = await doSave();
+        if (mounted) {
+          Navigator.of(context).pop();
+          if (saved) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('${activeTab.label} に保存しました')),
+            );
+          }
+        }
       }
     }
 
