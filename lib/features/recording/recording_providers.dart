@@ -58,17 +58,23 @@ class RecordingNotifier extends Notifier<RecordingState> {
       );
     });
 
-    await audioService.startListening(
-      onResult: (text, isFinal) {
-        state = state.copyWith(
-          transcript: text,
-          finalText: isFinal ? text : state.finalText,
-        );
-      },
-      onSoundLevel: (level) {
-        state = state.copyWith(soundLevel: level);
-      },
-    );
+    try {
+      await audioService.startListening(
+        onResult: (text, isFinal) {
+          state = state.copyWith(
+            transcript: text,
+            finalText: isFinal ? text : state.finalText,
+          );
+        },
+        onSoundLevel: (level) {
+          state = state.copyWith(soundLevel: level);
+        },
+      );
+    } catch (_) {
+      _timer?.cancel();
+      _timer = null;
+      state = state.copyWith(status: RecordingStatus.error);
+    }
   }
 
   /// 録音停止 → 確定テキストを返す

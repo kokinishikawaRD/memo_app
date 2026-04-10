@@ -116,6 +116,33 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
   Widget build(BuildContext context) {
     final recording = ref.watch(recordingProvider);
 
+    if (recording.status == RecordingStatus.error) {
+      return Container(
+        color: const Color(0xFF0F0F0F),
+        child: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'マイクを使用できませんでした',
+                  style: AppTextStyles.bodyLarge.copyWith(color: Colors.white),
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                TextButton(
+                  onPressed: _cancel,
+                  child: Text(
+                    '閉じる',
+                    style: TextStyle(color: AppColors.primaryLight),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
       color: const Color(0xFF0F0F0F),
       child: SafeArea(
