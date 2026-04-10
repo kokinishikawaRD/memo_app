@@ -58,17 +58,17 @@ class NotionService {
 
   /// メモを Notion データベースに保存
   Future<void> saveMemo(Memo memo) async {
+    final titleKey = await _getTitlePropertyName(memo.targetDatabaseId);
+
     await _dio.post(
       '/pages',
       data: {
         'parent': {'database_id': memo.targetDatabaseId},
         'properties': {
-          'Name': {
+          titleKey: {
             'title': [
               {
-                'text': {
-                  'content': _buildTitle(memo),
-                },
+                'text': {'content': _buildTitle(memo)},
               }
             ],
           },
@@ -91,9 +91,25 @@ class NotionService {
     );
   }
 
+  /// データベースのタイトルプロパティ名を取得（スキーマから動的に特定）
+  Future<String> _getTitlePropertyName(String databaseId) async {
+    try {
+      final response = await _dio.get('/databases/$databaseId');
+      final props = response.data['properties'] as Map<String, dynamic>;
+      for (final entry in props.entries) {
+        final prop = entry.value as Map<String, dynamic>;
+        if (prop['type'] == 'title') return entry.key;
+      }
+    } on DioException {
+      // フォールバック
+    }
+    return 'Name';
+  }
+
   String _buildTitle(Memo memo) {
-    final date = memo.createdAt;
-    final prefix = memo.type == MemoType.voice ? '🎙' : '📝';
-    return '$prefix ${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}';
+    final prefix = memo.type == MemoType.voice ? '🎙 ' : '📝 ';
+    final content = memo.content.replaceAll('\n', ' ').trim();
+    final body = content.length > 97 ? '${content.substring(0, 97)}...' : content;
+    return '$prefix$body';
   }
 }
