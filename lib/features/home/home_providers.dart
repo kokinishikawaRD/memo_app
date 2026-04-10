@@ -11,11 +11,19 @@ final tabsProvider = FutureProvider<List<TabConfig>>((ref) async {
 });
 
 /// 現在選択中のタブインデックス
-final activeTabIndexProvider = StateProvider<int>((ref) => 0);
+class ActiveTabIndexNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void setIndex(int index) => state = index;
+}
+
+final activeTabIndexProvider =
+    NotifierProvider<ActiveTabIndexNotifier, int>(ActiveTabIndexNotifier.new);
 
 /// 現在選択中のタブ
 final activeTabProvider = Provider<TabConfig?>((ref) {
-  final tabs = ref.watch(tabsProvider).valueOrNull ?? [];
+  final tabs = ref.watch(tabsProvider).asData?.value ?? [];
   final index = ref.watch(activeTabIndexProvider);
   if (tabs.isEmpty || index >= tabs.length) return null;
   return tabs[index];

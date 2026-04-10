@@ -1,0 +1,103 @@
+workflows:
+  ios-release:
+    name: iOS Release (TestFlight)
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        BUNDLE_ID: "com.rightdesigninc.memo_app"
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.rightdesigninc.memo_app
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Flutter pub get
+        script: flutter pub get
+      - name: Build Runner
+        script: dart run build_runner build --delete-conflicting-outputs
+      - name: Flutter analyze
+        script: flutter analyze --no-fatal-infos
+      - name: Flutter test
+        script: flutter test
+      - name: Build iOS IPA
+        script: |
+          flutter build ipa \
+            --release \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: true
+
+  android-release:
+    name: Android Release (Google Play Internal)
+    max_build_duration: 45
+    environment:
+      flutter: stable
+      vars:
+        PACKAGE_NAME: "com.rightdesigninc.memo_app"
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Set TMP to avoid Gradle loopback issue (Windows workaround)
+        script: export TMPDIR=/tmp
+      - name: Flutter pub get
+        script: flutter pub get
+      - name: Build Runner
+        script: dart run build_runner build --delete-conflicting-outputs
+      - name: Flutter analyze
+        script: flutter analyze --no-fatal-infos
+      - name: Flutter test
+        script: flutter test
+      - name: Build Android AAB
+        script: |
+          flutter build appbundle \
+            --release \
+            --build-number=$(($(google-play get-latest-build-number \
+              --package-name "$PACKAGE_NAME" \
+              --tracks internal) + 1))
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+      - build/app/outputs/mapping/release/mapping.txt
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true
+
+  pr-check:
+    name: PR Check (analyze + test)
+    max_build_duration: 20
+    environment:
+      flutter: stable
+    triggering:
+      events:
+        - pull_request
+      branch_patterns:
+        - pattern: '*'
+          include: true
+    scripts:
+      - name: Flutter pub get
+        script: flutter pub get
+      - name: Build Runner
+        script: dart run build_runner build --delete-conflicting-outputs
+      - name: Flutter analyze
+        script: flutter analyze
+      - name: Flutter test
+        script: flutter test

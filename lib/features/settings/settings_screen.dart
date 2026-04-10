@@ -48,13 +48,7 @@ class SettingsScreen extends ConsumerWidget {
           // ── Notion 接続セクション ──
           _SectionHeader(label: 'Notion 接続'),
           _ApiKeyTile(),
-          const _SettingsRow(
-            label: '接続ステータス',
-            trailing: Text(
-              '✓ 接続済み',
-              style: TextStyle(color: Color(0xFF10B981)),
-            ),
-          ),
+          _ConnectionStatusTile(),
           const Divider(),
 
           // ── タブ管理セクション ──
@@ -63,7 +57,7 @@ class SettingsScreen extends ConsumerWidget {
             data: (tabs) => _TabManagementSection(tabs: tabs),
             loading: () =>
                 const Center(child: CircularProgressIndicator()),
-            error: (_, __) =>
+            error: (_, _) =>
                 const ListTile(title: Text('読み込みエラー')),
           ),
           const Divider(),
@@ -82,7 +76,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               value: autoSave,
-              activeColor: AppColors.success,
+              activeThumbColor: AppColors.success,
               onChanged: (val) async {
                 final storage = ref.read(storageServiceProvider);
                 await storage.setSaveMode(autoSave: val);
@@ -90,7 +84,7 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
             loading: () => const SizedBox(height: 52),
-            error: (_, __) => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
           ),
         ],
       ),
@@ -123,16 +117,39 @@ class _SectionHeader extends StatelessWidget {
 class _SettingsRow extends StatelessWidget {
   final String label;
   final Widget? trailing;
-  final VoidCallback? onTap;
 
-  const _SettingsRow({required this.label, this.trailing, this.onTap});
+  const _SettingsRow({required this.label, this.trailing});
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       title: Text(label, style: AppTextStyles.bodyLarge),
       trailing: trailing,
-      onTap: onTap,
+    );
+  }
+}
+
+// ── 接続ステータスタイル ──
+class _ConnectionStatusTile extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return FutureBuilder<String?>(
+      future: ref.read(storageServiceProvider).getApiToken(),
+      builder: (context, snapshot) {
+        final hasToken =
+            snapshot.hasData && (snapshot.data?.isNotEmpty ?? false);
+        return _SettingsRow(
+          label: '接続ステータス',
+          trailing: Text(
+            hasToken ? '✓ 接続済み' : '未設定',
+            style: TextStyle(
+              color: hasToken
+                  ? const Color(0xFF10B981)
+                  : AppColors.secondaryTextLight,
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -187,10 +204,11 @@ class _ApiKeyTileState extends ConsumerState<_ApiKeyTile> {
           ),
         ),
         onSubmitted: (val) async {
+          final messenger = ScaffoldMessenger.of(context);
           final storage = ref.read(storageServiceProvider);
           await storage.saveApiToken(val.trim());
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
+            messenger.showSnackBar(
               const SnackBar(content: Text('API トークンを保存しました')),
             );
           }

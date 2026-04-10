@@ -24,6 +24,15 @@ class OnboardingNotifier extends AsyncNotifier<void> {
     return true;
   }
 
+  /// Notion データベース一覧を取得（タブ設定用）
+  Future<List<Map<String, dynamic>>> listDatabases() async {
+    final storage = ref.read(storageServiceProvider);
+    final token = await storage.getApiToken();
+    if (token == null) return [];
+    final notionService = NotionService(apiToken: token);
+    return notionService.listDatabases();
+  }
+
   /// オンボーディング完了
   Future<void> complete() async {
     final storage = ref.read(storageServiceProvider);

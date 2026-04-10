@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/models/tab_config.dart';
+import '../../core/services/storage_service.dart';
 import '../../core/theme/app_theme.dart';
 import 'onboarding_providers.dart';
 
@@ -200,42 +202,161 @@ class _ApiKeyPage extends StatelessWidget {
   }
 }
 
-// ── ページ2: タブ設定 ──
-class _TabSetupPage extends StatelessWidget {
+// ── ページ2: タブ設定（Notion DB 選択） ──
+class _TabSetupPage extends ConsumerStatefulWidget {
   final VoidCallback onComplete;
   const _TabSetupPage({required this.onComplete});
+
+  @override
+  ConsumerState<_TabSetupPage> createState() => _TabSetupPageState();
+}
+
+class _TabSetupPageState extends ConsumerState<_TabSetupPage> {
+  List<Map<String, dynamic>> _databases = [];
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  // 追加済みタブの DB ID セット
+  final Set<String> _addedIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDatabases();
+  }
+
+  Future<void> _loadDatabases() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    try {
+      final databases =
+          await ref.read(onboardingProvider.notifier).listDatabases();
+      if (mounted) {
+        setState(() {
+          _databases = databases;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = 'データベースの取得に失敗しました';
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _addTab(Map<String, dynamic> db) async {
+    final storage = ref.read(storageServiceProvider);
+    final current = await storage.getTabs();
+    final newTab = TabConfig(
+      id: db['id'] as String,
+      label: db['title'] as String,
+      notionDatabaseId: db['id'] as String,
+      order: current.length,
+    );
+    await storage.saveTabs([...current, newTab]);
+    setState(() => _addedIds.add(db['id'] as String));
+  }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: AppSpacing.s40),
-          const Text('🗂', style: TextStyle(fontSize: 48)),
-          const SizedBox(height: AppSpacing.s20),
-          Text('タブを設定する', style: AppTextStyles.titleMedium),
-          const SizedBox(height: AppSpacing.s12),
-          Text(
-            'Notion のデータベースをタブとして追加してください',
-            style: AppTextStyles.bodyRegular.copyWith(
-              color: AppColors.secondaryTextLight,
-            ),
-            textAlign: TextAlign.center,
-          ),
           const SizedBox(height: AppSpacing.s32),
-          // TODO: タブ追加 UI（設定画面と共通化）
-          Text(
-            '設定画面からタブを追加できます',
-            style: AppTextStyles.bodySmall.copyWith(
-              color: AppColors.secondaryTextLight,
+          Center(
+            child: Text('タブを設定する', style: AppTextStyles.titleMedium),
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Center(
+            child: Text(
+              '保存先の Notion データベースを選択してください',
+              style: AppTextStyles.bodySmall
+                  .copyWith(color: AppColors.secondaryTextLight),
+              textAlign: TextAlign.center,
             ),
           ),
-          const Spacer(),
+          const SizedBox(height: AppSpacing.s24),
+
+          // DB リスト
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _errorMessage != null
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(_errorMessage!,
+                                style: AppTextStyles.bodySmall.copyWith(
+                                    color: AppColors.primaryLight)),
+                            const SizedBox(height: AppSpacing.s12),
+                            TextButton(
+                              onPressed: _loadDatabases,
+                              child: const Text('再試行'),
+                            ),
+                          ],
+                        ),
+                      )
+                    : _databases.isEmpty
+                        ? Center(
+                            child: Text(
+                              'Notion にデータベースが見つかりませんでした\n設定画面から手動で追加できます',
+                              style: AppTextStyles.bodySmall.copyWith(
+                                  color: AppColors.secondaryTextLight),
+                              textAlign: TextAlign.center,
+                            ),
+                          )
+                        : ListView.separated(
+                            itemCount: _databases.length,
+                            separatorBuilder: (_, _) => const Divider(
+                                height: 1),
+                            itemBuilder: (_, i) {
+                              final db = _databases[i];
+                              final id = db['id'] as String;
+                              final isAdded = _addedIds.contains(id);
+                              return ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(db['title'] as String,
+                                    style: AppTextStyles.bodyLarge),
+                                subtitle: Text(
+                                  id,
+                                  style: AppTextStyles.caption.copyWith(
+                                      color: AppColors.secondaryTextLight),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                trailing: isAdded
+                                    ? const Icon(Icons.check_circle,
+                                        color: Color(0xFF10B981))
+                                    : TextButton(
+                                        onPressed: () => _addTab(db),
+                                        child: const Text('追加'),
+                                      ),
+                              );
+                            },
+                          ),
+          ),
+
           ElevatedButton(
-            onPressed: onComplete,
+            onPressed: widget.onComplete,
             child: const Text('はじめる'),
           ),
+          const SizedBox(height: AppSpacing.s12),
+          if (_addedIds.isEmpty)
+            Center(
+              child: Text(
+                'タブは設定画面からでも追加できます',
+                style: AppTextStyles.caption
+                    .copyWith(color: AppColors.secondaryTextLight),
+              ),
+            ),
           const SizedBox(height: AppSpacing.s32),
         ],
       ),

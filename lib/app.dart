@@ -11,7 +11,8 @@ import 'features/onboarding/onboarding_providers.dart';
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final isOnboarded = ref.watch(isOnboardedProvider);
+  final isOnboardedAsync = ref.watch(isOnboardedProvider);
+  final isOnboarded = isOnboardedAsync.asData?.value ?? false;
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,

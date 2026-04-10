@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/models/memo.dart';
 import '../../core/theme/app_theme.dart';
 import '../home/home_providers.dart';
 import 'recording_providers.dart';
@@ -40,7 +41,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
     _timer?.cancel();
     final text = await ref.read(recordingProvider.notifier).stop();
 
-    final autoSave = ref.read(autoSaveProvider).valueOrNull ?? false;
+    final autoSave = ref.read(autoSaveProvider).asData?.value ?? false;
     final activeTab = ref.read(activeTabProvider);
 
     if (activeTab == null) {
@@ -48,15 +49,30 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       return;
     }
 
-    if (autoSave) {
-      await ref.read(memoSaveProvider.notifier).save(
-            content: text,
-            type: MemoType.voice,
-            targetTab: activeTab,
+    Future<void> doSave() async {
+      try {
+        await ref.read(memoSaveProvider.notifier).save(
+              content: text,
+              type: MemoType.voice,
+              targetTab: activeTab,
+            );
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('保存に失敗しました: $e'),
+              backgroundColor: AppColors.primaryLight,
+            ),
           );
+        }
+        return;
+      }
+    }
+
+    if (autoSave) {
+      await doSave();
       if (mounted) Navigator.of(context).pop();
     } else {
-      // 確認ダイアログ
       if (mounted) {
         final confirm = await showDialog<bool>(
           context: context,
@@ -75,13 +91,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
             ],
           ),
         );
-        if (confirm == true) {
-          await ref.read(memoSaveProvider.notifier).save(
-                content: text,
-                type: MemoType.voice,
-                targetTab: activeTab,
-              );
-        }
+        if (confirm == true) await doSave();
         if (mounted) Navigator.of(context).pop();
       }
     }
@@ -190,7 +200,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
                               ? '（話してください）'
                               : recording.transcript,
                           style: AppTextStyles.bodyLarge.copyWith(
-                            color: Colors.white.withOpacity(0.9),
+                            color: Colors.white.withValues(alpha:0.9),
                           ),
                         ),
                       ],
@@ -213,7 +223,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primaryLight.withOpacity(0.4),
+                        color: AppColors.primaryLight.withValues(alpha:0.4),
                         blurRadius: 20,
                         spreadRadius: 4,
                       ),
@@ -251,7 +261,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
               const SizedBox(height: AppSpacing.s32),
 
               // ── 保存先 ──
-              Consumer(builder: (_, ref, __) {
+              Consumer(builder: (_, ref, _) {
                 final tab = ref.watch(activeTabProvider);
                 return Text(
                   tab != null ? '保存先: ${tab.label}' : '保存先未設定',
@@ -305,7 +315,7 @@ class _WaveformWidgetState extends State<_WaveformWidget>
 
     return AnimatedBuilder(
       animation: _controller,
-      builder: (_, __) {
+      builder: (_, _) {
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -319,7 +329,7 @@ class _WaveformWidgetState extends State<_WaveformWidget>
               height: h,
               margin: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
-                color: AppColors.primaryLight.withOpacity(
+                color: AppColors.primaryLight.withValues(alpha:
                   widget.isListening ? 0.85 : 0.3,
                 ),
                 borderRadius: BorderRadius.circular(2),

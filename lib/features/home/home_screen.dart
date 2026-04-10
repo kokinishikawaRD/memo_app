@@ -28,11 +28,11 @@ class HomeScreen extends ConsumerWidget {
                 tabs: tabs,
                 activeIndex: activeIndex,
                 onTabSelected: (i) =>
-                    ref.read(activeTabIndexProvider.notifier).state = i,
+                    ref.read(activeTabIndexProvider.notifier).setIndex(i),
                 onSettingsTap: () => context.push('/settings'),
               ),
               loading: () => const SizedBox(height: 48),
-              error: (_, __) => const SizedBox(height: 48),
+              error: (_, _) => const SizedBox(height: 48),
             ),
 
             // ── 中央コンテンツ ──

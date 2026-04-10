@@ -7,7 +7,7 @@ enum MemoType { voice, text }
 
 /// 送信前のメモデータ
 @freezed
-class Memo with _$Memo {
+abstract class Memo with _$Memo {
   const factory Memo({
     required String content,
     required MemoType type,

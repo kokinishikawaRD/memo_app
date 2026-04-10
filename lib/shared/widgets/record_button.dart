@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_theme.dart';
 
 class RecordButton extends StatelessWidget {
   final VoidCallback onTap;
@@ -18,7 +17,7 @@ class RecordButton extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.35),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.35),
               blurRadius: 24,
               spreadRadius: 4,
               offset: const Offset(0, 8),

@@ -40,6 +40,7 @@ class AppSpacing {
   static const double s4 = 4;
   static const double s8 = 8;
   static const double s12 = 12;
+  static const double s14 = 14;
   static const double s16 = 16;
   static const double s20 = 20;
   static const double s24 = 24;
@@ -162,12 +163,4 @@ class AppTextStyles {
   static const labelMedium = TextStyle(fontSize: 13, fontWeight: FontWeight.w500, height: 1.38);
   static const labelSmall = TextStyle(fontSize: 11, fontWeight: FontWeight.w500, height: 1.27);
   static const caption = TextStyle(fontSize: 11, fontWeight: FontWeight.w400, height: 1.27);
-
-  // AppSpacing に s14 が存在しないため補完
-  static const double _s14 = 14;
-}
-
-extension _SpacingFix on AppSpacing {
-  // ignore: unused_element
-  static const double s14 = 14;
 }

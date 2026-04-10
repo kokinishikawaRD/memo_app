@@ -28,7 +28,7 @@ class _TextInputModalState extends ConsumerState<TextInputModal> {
     final activeTab = ref.read(activeTabProvider);
     if (activeTab == null) return;
 
-    final autoSave = ref.read(autoSaveProvider).valueOrNull ?? false;
+    final autoSave = ref.read(autoSaveProvider).asData?.value ?? false;
 
     if (!autoSave) {
       final confirm = await showDialog<bool>(
@@ -64,7 +64,7 @@ class _TextInputModalState extends ConsumerState<TextInputModal> {
 
   @override
   Widget build(BuildContext context) {
-    final tabs = ref.watch(tabsProvider).valueOrNull ?? [];
+    final tabs = ref.watch(tabsProvider).asData?.value ?? [];
     final activeIndex = ref.watch(activeTabIndexProvider);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -128,14 +128,14 @@ class _TextInputModalState extends ConsumerState<TextInputModal> {
                 padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.s16),
                 itemCount: tabs.length,
-                separatorBuilder: (_, __) =>
+                separatorBuilder: (_, _) =>
                     const SizedBox(width: AppSpacing.s8),
                 itemBuilder: (_, i) {
                   final isActive = i == activeIndex;
                   return GestureDetector(
                     onTap: () => ref
                         .read(activeTabIndexProvider.notifier)
-                        .state = i,
+                        .setIndex(i),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
                       padding: const EdgeInsets.symmetric(

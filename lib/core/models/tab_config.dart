@@ -5,7 +5,7 @@ part 'tab_config.g.dart';
 
 /// Notion データベースと紐づくタブ設定
 @freezed
-class TabConfig with _$TabConfig {
+abstract class TabConfig with _$TabConfig {
   const factory TabConfig({
     required String id,
     required String label,           // 表示名（例: "日記"）

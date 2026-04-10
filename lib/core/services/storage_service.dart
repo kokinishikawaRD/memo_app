@@ -9,9 +9,7 @@ final storageServiceProvider = Provider<StorageService>((ref) {
 
 /// API キー・設定の永続化（flutter_secure_storage）
 class StorageService {
-  static const _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
-  );
+  static const _storage = FlutterSecureStorage();
 
   static const _keyApiToken = 'notion_api_token';
   static const _keyTabs = 'tab_configs';
