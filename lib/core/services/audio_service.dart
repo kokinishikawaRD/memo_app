@@ -23,10 +23,15 @@ class AudioService {
     return _isInitialized;
   }
 
+  double _soundLevel = 0.0;
+  double get soundLevel => _soundLevel;
+
   /// 録音開始
   /// [onResult] リアルタイムで文字起こし結果を受け取るコールバック
+  /// [onSoundLevel] 音声レベル (0.0〜1.0) を受け取るコールバック
   Future<void> startListening({
     required void Function(String text, bool isFinal) onResult,
+    void Function(double level)? onSoundLevel,
     String localeId = 'ja_JP',
   }) async {
     if (!_isInitialized) {
@@ -37,6 +42,11 @@ class AudioService {
     await _speechToText.listen(
       onResult: (result) {
         onResult(result.recognizedWords, result.finalResult);
+      },
+      onSoundLevelChange: (level) {
+        // speech_to_text は dBFS (-160〜0)。0〜1 に正規化
+        _soundLevel = ((level + 160) / 160).clamp(0.0, 1.0);
+        onSoundLevel?.call(_soundLevel);
       },
       localeId: localeId,
       listenOptions: SpeechListenOptions(

@@ -183,12 +183,13 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
               ),
               const SizedBox(height: AppSpacing.s24),
 
-              // ── 波形（プレースホルダー）──
+              // ── 波形 ──
               SizedBox(
                 height: 80,
                 child: _WaveformWidget(
                   isListening:
                       recording.status == RecordingStatus.listening,
+                  soundLevel: recording.soundLevel,
                 ),
               ),
               const SizedBox(height: AppSpacing.s32),
@@ -303,7 +304,8 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
 /// 波形アニメーション（シンプル実装）
 class _WaveformWidget extends StatefulWidget {
   final bool isListening;
-  const _WaveformWidget({required this.isListening});
+  final double soundLevel;
+  const _WaveformWidget({required this.isListening, required this.soundLevel});
 
   @override
   State<_WaveformWidget> createState() => _WaveformWidgetState();
@@ -343,8 +345,8 @@ class _WaveformWidgetState extends State<_WaveformWidget>
           children: List.generate(barCount, (i) {
             final baseH = heights[i % heights.length];
             final h = widget.isListening
-                ? baseH * (0.6 + 0.4 * _controller.value)
-                : baseH * 0.3;
+                ? baseH * (0.3 + 0.7 * ((0.5 + 0.5 * _controller.value) * (0.3 + 0.7 * widget.soundLevel)))
+                : baseH * 0.2;
             return Container(
               width: 4,
               height: h,

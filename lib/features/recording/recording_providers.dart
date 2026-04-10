@@ -8,12 +8,14 @@ class RecordingState {
   final String transcript;      // リアルタイム文字起こし
   final String finalText;       // 確定テキスト
   final Duration elapsed;       // 録音経過時間
+  final double soundLevel;      // 音声レベル 0.0〜1.0
 
   const RecordingState({
     this.status = RecordingStatus.idle,
     this.transcript = '',
     this.finalText = '',
     this.elapsed = Duration.zero,
+    this.soundLevel = 0.0,
   });
 
   RecordingState copyWith({
@@ -21,11 +23,13 @@ class RecordingState {
     String? transcript,
     String? finalText,
     Duration? elapsed,
+    double? soundLevel,
   }) => RecordingState(
     status: status ?? this.status,
     transcript: transcript ?? this.transcript,
     finalText: finalText ?? this.finalText,
     elapsed: elapsed ?? this.elapsed,
+    soundLevel: soundLevel ?? this.soundLevel,
   );
 }
 
@@ -47,6 +51,9 @@ class RecordingNotifier extends Notifier<RecordingState> {
           transcript: text,
           finalText: isFinal ? text : state.finalText,
         );
+      },
+      onSoundLevel: (level) {
+        state = state.copyWith(soundLevel: level);
       },
     );
   }
