@@ -1,0 +1,47 @@
+name: memo_app
+description: Notion に声とテキストでメモを保存する Flutter アプリ
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 状態管理
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+
+  # ナビゲーション
+  go_router: ^14.2.7
+
+  # 音声認識
+  speech_to_text: ^6.6.2
+
+  # HTTP クライアント（Notion API）
+  dio: ^5.4.3+1
+
+  # セキュアストレージ（API キー保管）
+  flutter_secure_storage: ^9.2.2
+
+  # データクラス
+  freezed_annotation: ^2.4.1
+  json_annotation: ^4.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  build_runner: ^2.4.11
+  freezed: ^2.5.2
+  json_serializable: ^6.8.0
+  riverpod_generator: ^2.4.0
+  custom_lint: ^0.6.4
+  riverpod_lint: ^2.3.13
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
