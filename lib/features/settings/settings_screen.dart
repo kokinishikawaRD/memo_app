@@ -336,9 +336,12 @@ class _TabManagementSection extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () async {
+              final label = labelCtrl.text.trim();
+              final dbId = dbIdCtrl.text.trim();
+              if (label.isEmpty || dbId.isEmpty) return;
               await ref.read(settingsProvider.notifier).addTab(
-                    label: labelCtrl.text.trim(),
-                    databaseId: dbIdCtrl.text.trim(),
+                    label: label,
+                    databaseId: dbId,
                   );
               ref.invalidate(tabsProvider);
               if (ctx.mounted) Navigator.of(ctx).pop();
