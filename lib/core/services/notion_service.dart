@@ -13,19 +13,20 @@ class NotionService {
 
   final Dio _dio;
 
-  NotionService({required String apiToken})
-      : _dio = Dio(
-          BaseOptions(
-            baseUrl: _baseUrl,
-            headers: {
-              'Authorization': 'Bearer $apiToken',
-              'Notion-Version': _notionVersion,
-              'Content-Type': 'application/json',
-            },
-            connectTimeout: const Duration(seconds: 10),
-            receiveTimeout: const Duration(seconds: 15),
-          ),
-        );
+  NotionService({required String apiToken, Dio? dio})
+      : _dio = dio ??
+            Dio(
+              BaseOptions(
+                baseUrl: _baseUrl,
+                headers: {
+                  'Authorization': 'Bearer $apiToken',
+                  'Notion-Version': _notionVersion,
+                  'Content-Type': 'application/json',
+                },
+                connectTimeout: const Duration(seconds: 10),
+                receiveTimeout: const Duration(seconds: 15),
+              ),
+            );
 
   /// API トークンが有効か確認（接続テスト）
   Future<bool> validateToken() async {
