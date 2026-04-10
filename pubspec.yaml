@@ -41,6 +41,7 @@ dev_dependencies:
   custom_lint: ^0.8.1
   riverpod_lint: ^3.1.0
   flutter_native_splash: ^2.4.4
+  flutter_launcher_icons: ^0.14.3
 
 flutter:
   uses-material-design: true
@@ -53,3 +54,15 @@ flutter_native_splash:
   android: true
   ios: true
   web: false
+
+# アプリアイコン設定（APP-27）
+# 1024x1024px の PNG を assets/icon/icon.png に配置後、
+# `dart run flutter_launcher_icons` を実行してください。
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#0A0A0A"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  remove_alpha_ios: true

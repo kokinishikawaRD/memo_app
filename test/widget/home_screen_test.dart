@@ -11,8 +11,8 @@ import 'package:memo_app/features/home/home_screen.dart';
 // テスト用の最小 GoRouter
 GoRouter _testRouter(Widget home) => GoRouter(
       routes: [
-        GoRoute(path: '/', builder: (_, __) => home),
-        GoRoute(path: '/settings', builder: (_, __) => const Scaffold()),
+        GoRoute(path: '/', builder: (_, _) => home),
+        GoRoute(path: '/settings', builder: (_, _) => const Scaffold()),
       ],
     );
 
