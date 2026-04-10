@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/models/tab_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/storage_service.dart';
+import '../../core/services/notion_service.dart';
 import '../home/home_providers.dart';
 import 'settings_providers.dart';
 
@@ -163,6 +164,7 @@ class _ApiKeyTile extends ConsumerStatefulWidget {
 class _ApiKeyTileState extends ConsumerState<_ApiKeyTile> {
   final _controller = TextEditingController();
   bool _obscure = true;
+  bool _isTesting = false;
 
   @override
   void initState() {
@@ -189,7 +191,10 @@ class _ApiKeyTileState extends ConsumerState<_ApiKeyTile> {
     return Padding(
       padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.s20, vertical: AppSpacing.s8),
-      child: TextField(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
         controller: _controller,
         obscureText: _obscure,
         decoration: InputDecoration(
@@ -214,7 +219,40 @@ class _ApiKeyTileState extends ConsumerState<_ApiKeyTile> {
           }
         },
       ),
+          const SizedBox(height: AppSpacing.s8),
+          OutlinedButton(
+            onPressed: _isTesting ? null : _testConnection,
+            child: _isTesting
+                ? const SizedBox(
+                    height: 16,
+                    width: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('接続テスト'),
+          ),
+        ],
+      ),
     );
+  }
+
+  Future<void> _testConnection() async {
+    final token = _controller.text.trim();
+    if (token.isEmpty) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isTesting = true);
+
+    final storage = ref.read(storageServiceProvider);
+    await storage.saveApiToken(token);
+
+    final ok = await NotionService(apiToken: token).validateToken();
+    if (mounted) {
+      setState(() => _isTesting = false);
+      messenger.showSnackBar(SnackBar(
+        content: Text(ok ? '接続成功しました' : 'トークンが無効です。再確認してください。'),
+        backgroundColor: ok ? AppColors.success : AppColors.primaryLight,
+      ));
+    }
   }
 }
 
