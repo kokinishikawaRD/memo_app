@@ -37,23 +37,37 @@ class NotionService {
     }
   }
 
-  /// データベース一覧を取得（オンボーディング用）
+  /// データベース一覧を取得（オンボーディング用）- ページネーション対応
   Future<List<Map<String, dynamic>>> listDatabases() async {
-    final response = await _dio.post(
-      '/search',
-      data: {
+    final all = <Map<String, dynamic>>[];
+    String? cursor;
+
+    do {
+      final body = <String, dynamic>{
         'filter': {'value': 'database', 'property': 'object'},
         'sort': {'direction': 'descending', 'timestamp': 'last_edited_time'},
-      },
-    );
-    final results = response.data['results'] as List<dynamic>;
-    return results.map((e) {
-      final titleProp = e['title'] as List<dynamic>;
-      final title = titleProp.isNotEmpty
-          ? titleProp.first['plain_text'] as String
-          : '（タイトルなし）';
-      return {'id': e['id'] as String, 'title': title};
-    }).toList();
+        'page_size': 100,
+      };
+      if (cursor != null) body['start_cursor'] = cursor;
+
+      final response = await _dio.post('/search', data: body);
+      final data = response.data as Map<String, dynamic>;
+      final results = data['results'] as List<dynamic>;
+
+      for (final e in results) {
+        final titleProp = e['title'] as List<dynamic>;
+        final title = titleProp.isNotEmpty
+            ? titleProp.first['plain_text'] as String
+            : '（タイトルなし）';
+        all.add({'id': e['id'] as String, 'title': title});
+      }
+
+      cursor = (data['has_more'] as bool? ?? false)
+          ? data['next_cursor'] as String?
+          : null;
+    } while (cursor != null);
+
+    return all;
   }
 
   /// メモを Notion データベースに保存
