@@ -73,20 +73,7 @@ class NotionService {
             ],
           },
         },
-        'children': [
-          {
-            'object': 'block',
-            'type': 'paragraph',
-            'paragraph': {
-              'rich_text': [
-                {
-                  'type': 'text',
-                  'text': {'content': memo.content},
-                }
-              ],
-            },
-          }
-        ],
+        'children': _buildContentBlocks(memo.content),
       },
     );
   }
@@ -104,6 +91,41 @@ class NotionService {
       // フォールバック
     }
     return 'Name';
+  }
+
+  /// Notion のリッチテキストブロック上限(2000文字)を超えないよう分割
+  List<Map<String, dynamic>> _buildContentBlocks(String content) {
+    const maxLen = 2000;
+    final blocks = <Map<String, dynamic>>[];
+    var offset = 0;
+    while (offset < content.length) {
+      final chunk = content.substring(
+        offset,
+        (offset + maxLen).clamp(0, content.length),
+      );
+      blocks.add({
+        'object': 'block',
+        'type': 'paragraph',
+        'paragraph': {
+          'rich_text': [
+            {
+              'type': 'text',
+              'text': {'content': chunk},
+            }
+          ],
+        },
+      });
+      offset += maxLen;
+    }
+    return blocks.isEmpty
+        ? [
+            {
+              'object': 'block',
+              'type': 'paragraph',
+              'paragraph': {'rich_text': []},
+            }
+          ]
+        : blocks;
   }
 
   String _buildTitle(Memo memo) {
