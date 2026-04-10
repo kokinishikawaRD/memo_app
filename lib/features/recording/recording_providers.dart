@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/audio_service.dart';
 
@@ -34,8 +35,13 @@ class RecordingState {
 }
 
 class RecordingNotifier extends Notifier<RecordingState> {
+  Timer? _timer;
+
   @override
-  RecordingState build() => const RecordingState();
+  RecordingState build() {
+    ref.onDispose(() => _timer?.cancel());
+    return const RecordingState();
+  }
 
   Future<void> start() async {
     final audioService = ref.read(audioServiceProvider);
@@ -44,6 +50,13 @@ class RecordingNotifier extends Notifier<RecordingState> {
       transcript: '',
       elapsed: Duration.zero,
     );
+
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      state = state.copyWith(
+        elapsed: state.elapsed + const Duration(seconds: 1),
+      );
+    });
 
     await audioService.startListening(
       onResult: (text, isFinal) {
@@ -60,6 +73,8 @@ class RecordingNotifier extends Notifier<RecordingState> {
 
   /// 録音停止 → 確定テキストを返す
   Future<String> stop() async {
+    _timer?.cancel();
+    _timer = null;
     final audioService = ref.read(audioServiceProvider);
     state = state.copyWith(status: RecordingStatus.processing);
     final text = await audioService.stopListening();
@@ -71,16 +86,16 @@ class RecordingNotifier extends Notifier<RecordingState> {
   }
 
   Future<void> cancel() async {
+    _timer?.cancel();
+    _timer = null;
     final audioService = ref.read(audioServiceProvider);
     await audioService.cancel();
     state = const RecordingState();
   }
 
-  void updateElapsed(Duration elapsed) {
-    state = state.copyWith(elapsed: elapsed);
-  }
-
   void reset() {
+    _timer?.cancel();
+    _timer = null;
     state = const RecordingState();
   }
 }

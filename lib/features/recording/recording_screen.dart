@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/memo.dart';
@@ -14,31 +13,13 @@ class RecordingScreen extends ConsumerStatefulWidget {
 }
 
 class _RecordingScreenState extends ConsumerState<RecordingScreen> {
-  Timer? _timer;
-  Duration _elapsed = Duration.zero;
-
   @override
   void initState() {
     super.initState();
-    _startRecording();
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _startRecording() async {
-    await ref.read(recordingProvider.notifier).start();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      setState(() => _elapsed += const Duration(seconds: 1));
-      ref.read(recordingProvider.notifier).updateElapsed(_elapsed);
-    });
+    ref.read(recordingProvider.notifier).start();
   }
 
   Future<void> _stopRecording() async {
-    _timer?.cancel();
     final text = await ref.read(recordingProvider.notifier).stop();
 
     final autoSave = ref.read(autoSaveProvider).asData?.value ?? false;
@@ -121,7 +102,6 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
   }
 
   Future<void> _cancel() async {
-    _timer?.cancel();
     await ref.read(recordingProvider.notifier).cancel();
     if (mounted) Navigator.of(context).pop();
   }
@@ -175,7 +155,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
 
               // ── タイマー ──
               Text(
-                _formatElapsed(_elapsed),
+                _formatElapsed(recording.elapsed),
                 style: AppTextStyles.labelLarge.copyWith(
                   color: AppColors.primaryLight,
                   fontSize: 16,
