@@ -65,7 +65,12 @@ class MemoSaveNotifier extends AsyncNotifier<void> {
     );
 
     final notionService = NotionService(apiToken: apiToken);
-    await notionService.saveMemo(memo);
-    state = const AsyncData(null);
+    try {
+      await notionService.saveMemo(memo);
+      state = const AsyncData(null);
+    } catch (e, st) {
+      state = AsyncError(e, st);
+      rethrow;
+    }
   }
 }
